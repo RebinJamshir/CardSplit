@@ -1,0 +1,656 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "3a4e0624-d49a-4507-a495-6c152eabfaed",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "accounts": {
+      "name": "accounts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "balance": {
+          "name": "balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "account_suspense_one": {
+          "name": "account_suspense_one",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": true,
+          "where": "\"accounts\".\"kind\" = 'suspense'"
+        },
+        "accounts_tenant_id": {
+          "name": "accounts_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "accounts_user_id_users_id_fk": {
+          "name": "accounts_user_id_users_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "account_id": {
+          "name": "account_id",
+          "value": "typeof(\"accounts\".\"id\") = 'text'\n    AND length(\"accounts\".\"id\") = 36 AND length(replace(\"accounts\".\"id\", '-', '')) = 32\n    AND replace(\"accounts\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"accounts\".\"id\", 9, 1) = '-' AND substr(\"accounts\".\"id\", 14, 2) = '-4'\n    AND substr(\"accounts\".\"id\", 19, 1) = '-' AND substr(\"accounts\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"accounts\".\"id\", 24, 1) = '-'"
+        },
+        "account_created": {
+          "name": "account_created",
+          "value": " (typeof(\"accounts\".\"created_at\") = 'integer' AND \"accounts\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "account_kind": {
+          "name": "account_kind",
+          "value": "\"accounts\".\"kind\" IN ('bank','cash','card_liability','income','expense','equity','suspense','receivable')"
+        },
+        "account_name": {
+          "name": "account_name",
+          "value": "length(\"accounts\".\"name\") BETWEEN 1 AND 60"
+        },
+        "account_balance": {
+          "name": "account_balance",
+          "value": "typeof(\"accounts\".\"balance\") = 'integer' AND \"accounts\".\"balance\" BETWEEN -9007199254740991 AND 9007199254740991"
+        }
+      }
+    },
+    "api_credentials": {
+      "name": "api_credentials",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ingest'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "api_credentials_token_hash_unique": {
+          "name": "api_credentials_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "credentials_tenant_id": {
+          "name": "credentials_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "api_credentials_user_id_users_id_fk": {
+          "name": "api_credentials_user_id_users_id_fk",
+          "tableFrom": "api_credentials",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "credential_id": {
+          "name": "credential_id",
+          "value": "typeof(\"api_credentials\".\"id\") = 'text'\n    AND length(\"api_credentials\".\"id\") = 36 AND length(replace(\"api_credentials\".\"id\", '-', '')) = 32\n    AND replace(\"api_credentials\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"api_credentials\".\"id\", 9, 1) = '-' AND substr(\"api_credentials\".\"id\", 14, 2) = '-4'\n    AND substr(\"api_credentials\".\"id\", 19, 1) = '-' AND substr(\"api_credentials\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"api_credentials\".\"id\", 24, 1) = '-'"
+        },
+        "credential_hash": {
+          "name": "credential_hash",
+          "value": "typeof(\"api_credentials\".\"token_hash\") = 'text' AND length(\"api_credentials\".\"token_hash\") = 64 AND \"api_credentials\".\"token_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "credential_scope": {
+          "name": "credential_scope",
+          "value": "\"api_credentials\".\"scope\" = 'ingest'"
+        },
+        "credential_created": {
+          "name": "credential_created",
+          "value": " (typeof(\"api_credentials\".\"created_at\") = 'integer' AND \"api_credentials\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_expires": {
+          "name": "credential_expires",
+          "value": " (typeof(\"api_credentials\".\"expires_at\") = 'integer' AND \"api_credentials\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_revoked": {
+          "name": "credential_revoked",
+          "value": "\"api_credentials\".\"revoked_at\" IS NULL OR (typeof(\"api_credentials\".\"revoked_at\") = 'integer' AND \"api_credentials\".\"revoked_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_order": {
+          "name": "credential_order",
+          "value": "\"api_credentials\".\"expires_at\" > \"api_credentials\".\"created_at\" AND (\"api_credentials\".\"revoked_at\" IS NULL OR \"api_credentials\".\"revoked_at\" >= \"api_credentials\".\"created_at\")"
+        }
+      }
+    },
+    "audit_logs": {
+      "name": "audit_logs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audit_owner_time": {
+          "name": "audit_owner_time",
+          "columns": [
+            "user_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "audit_logs_user_id_users_id_fk": {
+          "name": "audit_logs_user_id_users_id_fk",
+          "tableFrom": "audit_logs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "audit_id": {
+          "name": "audit_id",
+          "value": "typeof(\"audit_logs\".\"id\") = 'text'\n    AND length(\"audit_logs\".\"id\") = 36 AND length(replace(\"audit_logs\".\"id\", '-', '')) = 32\n    AND replace(\"audit_logs\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"audit_logs\".\"id\", 9, 1) = '-' AND substr(\"audit_logs\".\"id\", 14, 2) = '-4'\n    AND substr(\"audit_logs\".\"id\", 19, 1) = '-' AND substr(\"audit_logs\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"audit_logs\".\"id\", 24, 1) = '-'"
+        },
+        "audit_subject": {
+          "name": "audit_subject",
+          "value": "typeof(\"audit_logs\".\"subject_id\") = 'text'\n    AND length(\"audit_logs\".\"subject_id\") = 36 AND length(replace(\"audit_logs\".\"subject_id\", '-', '')) = 32\n    AND replace(\"audit_logs\".\"subject_id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"audit_logs\".\"subject_id\", 9, 1) = '-' AND substr(\"audit_logs\".\"subject_id\", 14, 2) = '-4'\n    AND substr(\"audit_logs\".\"subject_id\", 19, 1) = '-' AND substr(\"audit_logs\".\"subject_id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"audit_logs\".\"subject_id\", 24, 1) = '-'"
+        },
+        "audit_action": {
+          "name": "audit_action",
+          "value": "\"audit_logs\".\"action\" IN ('owner.created','session.created','session.revoked','credential.created','credential.revoked','account.created','card.created','journal.posted','journal.reversed','bank.confirmed','bank.classified','split.finalized','request.created','request.cancelled','token.created','token.revoked','claim.created','match.created','match.reversed')"
+        },
+        "audit_created": {
+          "name": "audit_created",
+          "value": " (typeof(\"audit_logs\".\"created_at\") = 'integer' AND \"audit_logs\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "cards": {
+      "name": "cards",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last4": {
+          "name": "last4",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cards_parent": {
+          "name": "cards_parent",
+          "columns": [
+            "user_id",
+            "account_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cards_user_id_users_id_fk": {
+          "name": "cards_user_id_users_id_fk",
+          "tableFrom": "cards",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "cards_user_id_account_id_accounts_user_id_id_fk": {
+          "name": "cards_user_id_account_id_accounts_user_id_id_fk",
+          "tableFrom": "cards",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "card_id": {
+          "name": "card_id",
+          "value": "typeof(\"cards\".\"id\") = 'text'\n    AND length(\"cards\".\"id\") = 36 AND length(replace(\"cards\".\"id\", '-', '')) = 32\n    AND replace(\"cards\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"cards\".\"id\", 9, 1) = '-' AND substr(\"cards\".\"id\", 14, 2) = '-4'\n    AND substr(\"cards\".\"id\", 19, 1) = '-' AND substr(\"cards\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"cards\".\"id\", 24, 1) = '-'"
+        },
+        "card_created": {
+          "name": "card_created",
+          "value": " (typeof(\"cards\".\"created_at\") = 'integer' AND \"cards\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "card_last4": {
+          "name": "card_last4",
+          "value": "length(\"cards\".\"last4\") = 4 AND \"cards\".\"last4\" NOT GLOB '*[^0-9]*'"
+        }
+      }
+    },
+    "oauth_states": {
+      "name": "oauth_states",
+      "columns": {
+        "state_hash": {
+          "name": "state_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nonce_hash": {
+          "name": "nonce_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "oauth_expiry_idx": {
+          "name": "oauth_expiry_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "oauth_state_hash": {
+          "name": "oauth_state_hash",
+          "value": "typeof(\"oauth_states\".\"state_hash\") = 'text' AND length(\"oauth_states\".\"state_hash\") = 64 AND \"oauth_states\".\"state_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "oauth_nonce_hash": {
+          "name": "oauth_nonce_hash",
+          "value": "typeof(\"oauth_states\".\"nonce_hash\") = 'text' AND length(\"oauth_states\".\"nonce_hash\") = 64 AND \"oauth_states\".\"nonce_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "oauth_expires": {
+          "name": "oauth_expires",
+          "value": " (typeof(\"oauth_states\".\"expires_at\") = 'integer' AND \"oauth_states\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "sessions": {
+      "name": "sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "sessions_token_hash_unique": {
+          "name": "sessions_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "sessions_owner": {
+          "name": "sessions_owner",
+          "columns": [
+            "user_id",
+            "revoked_at"
+          ],
+          "isUnique": false
+        },
+        "sessions_expiry_idx": {
+          "name": "sessions_expiry_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "sessions_user_id_users_id_fk": {
+          "name": "sessions_user_id_users_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "sessions_id": {
+          "name": "sessions_id",
+          "value": "typeof(\"sessions\".\"id\") = 'text'\n    AND length(\"sessions\".\"id\") = 36 AND length(replace(\"sessions\".\"id\", '-', '')) = 32\n    AND replace(\"sessions\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"sessions\".\"id\", 9, 1) = '-' AND substr(\"sessions\".\"id\", 14, 2) = '-4'\n    AND substr(\"sessions\".\"id\", 19, 1) = '-' AND substr(\"sessions\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"sessions\".\"id\", 24, 1) = '-'"
+        },
+        "session_hash": {
+          "name": "session_hash",
+          "value": "typeof(\"sessions\".\"token_hash\") = 'text' AND length(\"sessions\".\"token_hash\") = 64 AND \"sessions\".\"token_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "sessions_created": {
+          "name": "sessions_created",
+          "value": " (typeof(\"sessions\".\"created_at\") = 'integer' AND \"sessions\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_expiry": {
+          "name": "sessions_expiry",
+          "value": " (typeof(\"sessions\".\"expires_at\") = 'integer' AND \"sessions\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_revoked": {
+          "name": "sessions_revoked",
+          "value": "\"sessions\".\"revoked_at\" IS NULL OR (typeof(\"sessions\".\"revoked_at\") = 'integer' AND \"sessions\".\"revoked_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_order": {
+          "name": "sessions_order",
+          "value": "\"sessions\".\"expires_at\" > \"sessions\".\"created_at\" AND (\"sessions\".\"revoked_at\" IS NULL OR \"sessions\".\"revoked_at\" >= \"sessions\".\"created_at\")"
+        }
+      }
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "google_subject": {
+          "name": "google_subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner_slot": {
+          "name": "owner_slot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "users_google_subject_unique": {
+          "name": "users_google_subject_unique",
+          "columns": [
+            "google_subject"
+          ],
+          "isUnique": true
+        },
+        "users_owner_slot_unique": {
+          "name": "users_owner_slot_unique",
+          "columns": [
+            "owner_slot"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "users_id": {
+          "name": "users_id",
+          "value": "typeof(\"users\".\"id\") = 'text'\n    AND length(\"users\".\"id\") = 36 AND length(replace(\"users\".\"id\", '-', '')) = 32\n    AND replace(\"users\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"users\".\"id\", 9, 1) = '-' AND substr(\"users\".\"id\", 14, 2) = '-4'\n    AND substr(\"users\".\"id\", 19, 1) = '-' AND substr(\"users\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"users\".\"id\", 24, 1) = '-'"
+        },
+        "users_slot": {
+          "name": "users_slot",
+          "value": "\"users\".\"owner_slot\" = 1"
+        },
+        "users_created": {
+          "name": "users_created",
+          "value": " (typeof(\"users\".\"created_at\") = 'integer' AND \"users\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

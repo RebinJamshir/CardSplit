@@ -1,0 +1,2788 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "4870897f-8fd4-49e9-9757-77fa569e5b42",
+  "prevId": "7c960704-5662-4dbe-a37f-9fb503696af3",
+  "tables": {
+    "accounts": {
+      "name": "accounts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "balance": {
+          "name": "balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "account_suspense_one": {
+          "name": "account_suspense_one",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": true,
+          "where": "\"accounts\".\"kind\" = 'suspense'"
+        },
+        "accounts_tenant_id": {
+          "name": "accounts_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "accounts_user_id_users_id_fk": {
+          "name": "accounts_user_id_users_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "account_id": {
+          "name": "account_id",
+          "value": "typeof(\"accounts\".\"id\") = 'text'\n    AND length(\"accounts\".\"id\") = 36 AND length(replace(\"accounts\".\"id\", '-', '')) = 32\n    AND replace(\"accounts\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"accounts\".\"id\", 9, 1) = '-' AND substr(\"accounts\".\"id\", 14, 2) = '-4'\n    AND substr(\"accounts\".\"id\", 19, 1) = '-' AND substr(\"accounts\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"accounts\".\"id\", 24, 1) = '-'"
+        },
+        "account_created": {
+          "name": "account_created",
+          "value": " (typeof(\"accounts\".\"created_at\") = 'integer' AND \"accounts\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "account_kind": {
+          "name": "account_kind",
+          "value": "\"accounts\".\"kind\" IN ('bank','cash','card_liability','income','expense','equity','suspense','receivable')"
+        },
+        "account_name": {
+          "name": "account_name",
+          "value": "length(\"accounts\".\"name\") BETWEEN 1 AND 60"
+        },
+        "account_balance": {
+          "name": "account_balance",
+          "value": "typeof(\"accounts\".\"balance\") = 'integer' AND \"accounts\".\"balance\" BETWEEN -9007199254740991 AND 9007199254740991"
+        }
+      }
+    },
+    "api_credentials": {
+      "name": "api_credentials",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ingest'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "api_credentials_token_hash_unique": {
+          "name": "api_credentials_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "credentials_tenant_id": {
+          "name": "credentials_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "api_credentials_user_id_users_id_fk": {
+          "name": "api_credentials_user_id_users_id_fk",
+          "tableFrom": "api_credentials",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "credential_id": {
+          "name": "credential_id",
+          "value": "typeof(\"api_credentials\".\"id\") = 'text'\n    AND length(\"api_credentials\".\"id\") = 36 AND length(replace(\"api_credentials\".\"id\", '-', '')) = 32\n    AND replace(\"api_credentials\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"api_credentials\".\"id\", 9, 1) = '-' AND substr(\"api_credentials\".\"id\", 14, 2) = '-4'\n    AND substr(\"api_credentials\".\"id\", 19, 1) = '-' AND substr(\"api_credentials\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"api_credentials\".\"id\", 24, 1) = '-'"
+        },
+        "credential_hash": {
+          "name": "credential_hash",
+          "value": "typeof(\"api_credentials\".\"token_hash\") = 'text' AND length(\"api_credentials\".\"token_hash\") = 64 AND \"api_credentials\".\"token_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "credential_scope": {
+          "name": "credential_scope",
+          "value": "\"api_credentials\".\"scope\" = 'ingest'"
+        },
+        "credential_created": {
+          "name": "credential_created",
+          "value": " (typeof(\"api_credentials\".\"created_at\") = 'integer' AND \"api_credentials\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_expires": {
+          "name": "credential_expires",
+          "value": " (typeof(\"api_credentials\".\"expires_at\") = 'integer' AND \"api_credentials\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_revoked": {
+          "name": "credential_revoked",
+          "value": "\"api_credentials\".\"revoked_at\" IS NULL OR (typeof(\"api_credentials\".\"revoked_at\") = 'integer' AND \"api_credentials\".\"revoked_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "credential_order": {
+          "name": "credential_order",
+          "value": "\"api_credentials\".\"expires_at\" > \"api_credentials\".\"created_at\" AND (\"api_credentials\".\"revoked_at\" IS NULL OR \"api_credentials\".\"revoked_at\" >= \"api_credentials\".\"created_at\")"
+        }
+      }
+    },
+    "audit_logs": {
+      "name": "audit_logs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audit_owner_time": {
+          "name": "audit_owner_time",
+          "columns": [
+            "user_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "audit_logs_user_id_users_id_fk": {
+          "name": "audit_logs_user_id_users_id_fk",
+          "tableFrom": "audit_logs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "audit_id": {
+          "name": "audit_id",
+          "value": "typeof(\"audit_logs\".\"id\") = 'text'\n    AND length(\"audit_logs\".\"id\") = 36 AND length(replace(\"audit_logs\".\"id\", '-', '')) = 32\n    AND replace(\"audit_logs\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"audit_logs\".\"id\", 9, 1) = '-' AND substr(\"audit_logs\".\"id\", 14, 2) = '-4'\n    AND substr(\"audit_logs\".\"id\", 19, 1) = '-' AND substr(\"audit_logs\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"audit_logs\".\"id\", 24, 1) = '-'"
+        },
+        "audit_subject": {
+          "name": "audit_subject",
+          "value": "typeof(\"audit_logs\".\"subject_id\") = 'text'\n    AND length(\"audit_logs\".\"subject_id\") = 36 AND length(replace(\"audit_logs\".\"subject_id\", '-', '')) = 32\n    AND replace(\"audit_logs\".\"subject_id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"audit_logs\".\"subject_id\", 9, 1) = '-' AND substr(\"audit_logs\".\"subject_id\", 14, 2) = '-4'\n    AND substr(\"audit_logs\".\"subject_id\", 19, 1) = '-' AND substr(\"audit_logs\".\"subject_id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"audit_logs\".\"subject_id\", 24, 1) = '-'"
+        },
+        "audit_action": {
+          "name": "audit_action",
+          "value": "\"audit_logs\".\"action\" IN ('owner.created','session.created','session.revoked','credential.created','credential.revoked','account.created','card.created','journal.posted','journal.reversed','bank.confirmed','bank.classified','split.finalized','request.created','request.cancelled','token.created','token.revoked','claim.created','match.created','match.reversed')"
+        },
+        "audit_created": {
+          "name": "audit_created",
+          "value": " (typeof(\"audit_logs\".\"created_at\") = 'integer' AND \"audit_logs\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "bank_classifications": {
+      "name": "bank_classifications",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bank_id": {
+          "name": "bank_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_account_id": {
+          "name": "target_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "original_bank_id": {
+          "name": "original_bank_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "classification_refunds": {
+          "name": "classification_refunds",
+          "columns": [
+            "user_id",
+            "original_bank_id"
+          ],
+          "isUnique": false
+        },
+        "classification_account": {
+          "name": "classification_account",
+          "columns": [
+            "user_id",
+            "target_account_id"
+          ],
+          "isUnique": false
+        },
+        "classification_once": {
+          "name": "classification_once",
+          "columns": [
+            "user_id",
+            "bank_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "bank_classifications_user_id_users_id_fk": {
+          "name": "bank_classifications_user_id_users_id_fk",
+          "tableFrom": "bank_classifications",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_classifications_user_id_bank_id_bank_transactions_user_id_id_fk": {
+          "name": "bank_classifications_user_id_bank_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "bank_classifications",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "bank_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_classifications_user_id_original_bank_id_bank_transactions_user_id_id_fk": {
+          "name": "bank_classifications_user_id_original_bank_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "bank_classifications",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "original_bank_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_classifications_user_id_target_account_id_accounts_user_id_id_fk": {
+          "name": "bank_classifications_user_id_target_account_id_accounts_user_id_id_fk",
+          "tableFrom": "bank_classifications",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "target_account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "classification_id": {
+          "name": "classification_id",
+          "value": "typeof(\"bank_classifications\".\"id\") = 'text'\n    AND length(\"bank_classifications\".\"id\") = 36 AND length(replace(\"bank_classifications\".\"id\", '-', '')) = 32\n    AND replace(\"bank_classifications\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"bank_classifications\".\"id\", 9, 1) = '-' AND substr(\"bank_classifications\".\"id\", 14, 2) = '-4'\n    AND substr(\"bank_classifications\".\"id\", 19, 1) = '-' AND substr(\"bank_classifications\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"bank_classifications\".\"id\", 24, 1) = '-'"
+        },
+        "classification_hash": {
+          "name": "classification_hash",
+          "value": "typeof(\"bank_classifications\".\"request_hash\") = 'text' AND length(\"bank_classifications\".\"request_hash\") = 64 AND \"bank_classifications\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "classification_time": {
+          "name": "classification_time",
+          "value": " (typeof(\"bank_classifications\".\"created_at\") = 'integer' AND \"bank_classifications\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "classification_kind": {
+          "name": "classification_kind",
+          "value": "\"bank_classifications\".\"kind\" IN ('income','expense','refund') AND (\"bank_classifications\".\"original_bank_id\" IS NOT NULL) = (\"bank_classifications\".\"kind\" = 'refund')"
+        }
+      }
+    },
+    "bank_event_links": {
+      "name": "bank_event_links",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bank_id": {
+          "name": "bank_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "bank_event_unique": {
+          "name": "bank_event_unique",
+          "columns": [
+            "user_id",
+            "event_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "bank_event_links_user_id_users_id_fk": {
+          "name": "bank_event_links_user_id_users_id_fk",
+          "tableFrom": "bank_event_links",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_event_links_user_id_bank_id_bank_transactions_user_id_id_fk": {
+          "name": "bank_event_links_user_id_bank_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "bank_event_links",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "bank_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_event_links_user_id_event_id_incoming_events_user_id_id_fk": {
+          "name": "bank_event_links_user_id_event_id_incoming_events_user_id_id_fk",
+          "tableFrom": "bank_event_links",
+          "tableTo": "incoming_events",
+          "columnsFrom": [
+            "user_id",
+            "event_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "bank_event_links_user_id_bank_id_pk": {
+          "columns": [
+            "user_id",
+            "bank_id"
+          ],
+          "name": "bank_event_links_user_id_bank_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "bank_transactions": {
+      "name": "bank_transactions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "suspense_id": {
+          "name": "suspense_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bank_reference": {
+          "name": "bank_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "statement_key": {
+          "name": "statement_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "direction": {
+          "name": "direction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "unallocated": {
+          "name": "unallocated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "bank_suspense_idx": {
+          "name": "bank_suspense_idx",
+          "columns": [
+            "user_id",
+            "suspense_id"
+          ],
+          "isUnique": false
+        },
+        "bank_reference_unique": {
+          "name": "bank_reference_unique",
+          "columns": [
+            "user_id",
+            "account_id",
+            "bank_reference"
+          ],
+          "isUnique": true,
+          "where": "\"bank_transactions\".\"bank_reference\" IS NOT NULL"
+        },
+        "bank_feed": {
+          "name": "bank_feed",
+          "columns": [
+            "user_id",
+            "occurred_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "bank_tenant_id": {
+          "name": "bank_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "bank_statement_unique": {
+          "name": "bank_statement_unique",
+          "columns": [
+            "user_id",
+            "account_id",
+            "statement_key"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "bank_transactions_user_id_users_id_fk": {
+          "name": "bank_transactions_user_id_users_id_fk",
+          "tableFrom": "bank_transactions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_transactions_user_id_account_id_accounts_user_id_id_fk": {
+          "name": "bank_transactions_user_id_account_id_accounts_user_id_id_fk",
+          "tableFrom": "bank_transactions",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_transactions_user_id_suspense_id_accounts_user_id_id_fk": {
+          "name": "bank_transactions_user_id_suspense_id_accounts_user_id_id_fk",
+          "tableFrom": "bank_transactions",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "suspense_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "bank_id": {
+          "name": "bank_id",
+          "value": "typeof(\"bank_transactions\".\"id\") = 'text'\n    AND length(\"bank_transactions\".\"id\") = 36 AND length(replace(\"bank_transactions\".\"id\", '-', '')) = 32\n    AND replace(\"bank_transactions\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"bank_transactions\".\"id\", 9, 1) = '-' AND substr(\"bank_transactions\".\"id\", 14, 2) = '-4'\n    AND substr(\"bank_transactions\".\"id\", 19, 1) = '-' AND substr(\"bank_transactions\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"bank_transactions\".\"id\", 24, 1) = '-'"
+        },
+        "bank_statement_key": {
+          "name": "bank_statement_key",
+          "value": "typeof(\"bank_transactions\".\"statement_key\") = 'text' AND length(\"bank_transactions\".\"statement_key\") = 64 AND \"bank_transactions\".\"statement_key\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "bank_request_hash": {
+          "name": "bank_request_hash",
+          "value": "typeof(\"bank_transactions\".\"request_hash\") = 'text' AND length(\"bank_transactions\".\"request_hash\") = 64 AND \"bank_transactions\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "bank_reference_hash": {
+          "name": "bank_reference_hash",
+          "value": "\"bank_transactions\".\"bank_reference\" IS NULL OR (length(\"bank_transactions\".\"bank_reference\") = 64 AND \"bank_transactions\".\"bank_reference\" NOT GLOB '*[^0-9a-f]*')"
+        },
+        "bank_direction": {
+          "name": "bank_direction",
+          "value": "\"bank_transactions\".\"direction\" IN ('credit','debit')"
+        },
+        "bank_amount": {
+          "name": "bank_amount",
+          "value": "typeof(\"bank_transactions\".\"amount\") = 'integer' AND \"bank_transactions\".\"amount\" BETWEEN 1 AND 1000000000000"
+        },
+        "bank_unallocated": {
+          "name": "bank_unallocated",
+          "value": "typeof(\"bank_transactions\".\"unallocated\") = 'integer' AND \"bank_transactions\".\"unallocated\" BETWEEN 0 AND 1000000000000"
+        },
+        "bank_remaining_cap": {
+          "name": "bank_remaining_cap",
+          "value": "\"bank_transactions\".\"unallocated\" <= \"bank_transactions\".\"amount\""
+        },
+        "bank_occurred": {
+          "name": "bank_occurred",
+          "value": " (typeof(\"bank_transactions\".\"occurred_at\") = 'integer' AND \"bank_transactions\".\"occurred_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "bank_confirmed": {
+          "name": "bank_confirmed",
+          "value": " (typeof(\"bank_transactions\".\"confirmed_at\") = 'integer' AND \"bank_transactions\".\"confirmed_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "bank_transfers": {
+      "name": "bank_transfers",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credit_id": {
+          "name": "credit_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "debit_id": {
+          "name": "debit_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transfer_credit_once": {
+          "name": "transfer_credit_once",
+          "columns": [
+            "user_id",
+            "credit_id"
+          ],
+          "isUnique": true
+        },
+        "transfer_debit_once": {
+          "name": "transfer_debit_once",
+          "columns": [
+            "user_id",
+            "debit_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "bank_transfers_user_id_users_id_fk": {
+          "name": "bank_transfers_user_id_users_id_fk",
+          "tableFrom": "bank_transfers",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_transfers_user_id_credit_id_bank_transactions_user_id_id_fk": {
+          "name": "bank_transfers_user_id_credit_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "bank_transfers",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "credit_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "bank_transfers_user_id_debit_id_bank_transactions_user_id_id_fk": {
+          "name": "bank_transfers_user_id_debit_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "bank_transfers",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "debit_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "transfer_id": {
+          "name": "transfer_id",
+          "value": "typeof(\"bank_transfers\".\"id\") = 'text'\n    AND length(\"bank_transfers\".\"id\") = 36 AND length(replace(\"bank_transfers\".\"id\", '-', '')) = 32\n    AND replace(\"bank_transfers\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"bank_transfers\".\"id\", 9, 1) = '-' AND substr(\"bank_transfers\".\"id\", 14, 2) = '-4'\n    AND substr(\"bank_transfers\".\"id\", 19, 1) = '-' AND substr(\"bank_transfers\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"bank_transfers\".\"id\", 24, 1) = '-'"
+        },
+        "transfer_hash": {
+          "name": "transfer_hash",
+          "value": "typeof(\"bank_transfers\".\"request_hash\") = 'text' AND length(\"bank_transfers\".\"request_hash\") = 64 AND \"bank_transfers\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "transfer_time": {
+          "name": "transfer_time",
+          "value": " (typeof(\"bank_transfers\".\"created_at\") = 'integer' AND \"bank_transfers\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "cards": {
+      "name": "cards",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last4": {
+          "name": "last4",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cards_parent": {
+          "name": "cards_parent",
+          "columns": [
+            "user_id",
+            "account_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cards_user_id_users_id_fk": {
+          "name": "cards_user_id_users_id_fk",
+          "tableFrom": "cards",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "cards_user_id_account_id_accounts_user_id_id_fk": {
+          "name": "cards_user_id_account_id_accounts_user_id_id_fk",
+          "tableFrom": "cards",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "card_id": {
+          "name": "card_id",
+          "value": "typeof(\"cards\".\"id\") = 'text'\n    AND length(\"cards\".\"id\") = 36 AND length(replace(\"cards\".\"id\", '-', '')) = 32\n    AND replace(\"cards\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"cards\".\"id\", 9, 1) = '-' AND substr(\"cards\".\"id\", 14, 2) = '-4'\n    AND substr(\"cards\".\"id\", 19, 1) = '-' AND substr(\"cards\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"cards\".\"id\", 24, 1) = '-'"
+        },
+        "card_created": {
+          "name": "card_created",
+          "value": " (typeof(\"cards\".\"created_at\") = 'integer' AND \"cards\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "card_last4": {
+          "name": "card_last4",
+          "value": "length(\"cards\".\"last4\") = 4 AND \"cards\".\"last4\" NOT GLOB '*[^0-9]*'"
+        }
+      }
+    },
+    "expense_participants": {
+      "name": "expense_participants",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expense_id": {
+          "name": "expense_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "share": {
+          "name": "share",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "participant_tenant_id": {
+          "name": "participant_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "participant_position_once": {
+          "name": "participant_position_once",
+          "columns": [
+            "user_id",
+            "expense_id",
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "expense_participants_user_id_users_id_fk": {
+          "name": "expense_participants_user_id_users_id_fk",
+          "tableFrom": "expense_participants",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "expense_participants_user_id_expense_id_split_expenses_user_id_id_fk": {
+          "name": "expense_participants_user_id_expense_id_split_expenses_user_id_id_fk",
+          "tableFrom": "expense_participants",
+          "tableTo": "split_expenses",
+          "columnsFrom": [
+            "user_id",
+            "expense_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "participant_id": {
+          "name": "participant_id",
+          "value": "typeof(\"expense_participants\".\"id\") = 'text'\n    AND length(\"expense_participants\".\"id\") = 36 AND length(replace(\"expense_participants\".\"id\", '-', '')) = 32\n    AND replace(\"expense_participants\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"expense_participants\".\"id\", 9, 1) = '-' AND substr(\"expense_participants\".\"id\", 14, 2) = '-4'\n    AND substr(\"expense_participants\".\"id\", 19, 1) = '-' AND substr(\"expense_participants\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"expense_participants\".\"id\", 24, 1) = '-'"
+        },
+        "participant_share": {
+          "name": "participant_share",
+          "value": "typeof(\"expense_participants\".\"share\") = 'integer' AND \"expense_participants\".\"share\" BETWEEN 1 AND 1000000000000"
+        },
+        "participant_position": {
+          "name": "participant_position",
+          "value": "typeof(\"expense_participants\".\"position\") = 'integer' AND \"expense_participants\".\"position\" BETWEEN 0 AND 29"
+        },
+        "participant_name": {
+          "name": "participant_name",
+          "value": "length(\"expense_participants\".\"name\") BETWEEN 1 AND 60"
+        }
+      }
+    },
+    "incoming_events": {
+      "name": "incoming_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credential_id": {
+          "name": "credential_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content_hash": {
+          "name": "content_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'queued'"
+        },
+        "direction": {
+          "name": "direction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "last4": {
+          "name": "last4",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reference_hash": {
+          "name": "reference_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "events_credential": {
+          "name": "events_credential",
+          "columns": [
+            "user_id",
+            "credential_id"
+          ],
+          "isUnique": false
+        },
+        "events_queue": {
+          "name": "events_queue",
+          "columns": [
+            "user_id",
+            "status",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "event_dedup": {
+          "name": "event_dedup",
+          "columns": [
+            "user_id",
+            "content_hash"
+          ],
+          "isUnique": true
+        },
+        "event_tenant_id": {
+          "name": "event_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "incoming_events_user_id_users_id_fk": {
+          "name": "incoming_events_user_id_users_id_fk",
+          "tableFrom": "incoming_events",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "incoming_events_user_id_credential_id_api_credentials_user_id_id_fk": {
+          "name": "incoming_events_user_id_credential_id_api_credentials_user_id_id_fk",
+          "tableFrom": "incoming_events",
+          "tableTo": "api_credentials",
+          "columnsFrom": [
+            "user_id",
+            "credential_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "event_id": {
+          "name": "event_id",
+          "value": "typeof(\"incoming_events\".\"id\") = 'text'\n    AND length(\"incoming_events\".\"id\") = 36 AND length(replace(\"incoming_events\".\"id\", '-', '')) = 32\n    AND replace(\"incoming_events\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"incoming_events\".\"id\", 9, 1) = '-' AND substr(\"incoming_events\".\"id\", 14, 2) = '-4'\n    AND substr(\"incoming_events\".\"id\", 19, 1) = '-' AND substr(\"incoming_events\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"incoming_events\".\"id\", 24, 1) = '-'"
+        },
+        "event_hash": {
+          "name": "event_hash",
+          "value": "typeof(\"incoming_events\".\"content_hash\") = 'text' AND length(\"incoming_events\".\"content_hash\") = 64 AND \"incoming_events\".\"content_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "event_time": {
+          "name": "event_time",
+          "value": " (typeof(\"incoming_events\".\"created_at\") = 'integer' AND \"incoming_events\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "event_channel": {
+          "name": "event_channel",
+          "value": "\"incoming_events\".\"channel\" IN ('sms','email')"
+        },
+        "event_status": {
+          "name": "event_status",
+          "value": "\"incoming_events\".\"status\" IN ('queued','candidate','unrecognized')"
+        },
+        "event_projection": {
+          "name": "event_projection",
+          "value": "(\"incoming_events\".\"direction\" IS NULL AND \"incoming_events\".\"amount\" IS NULL AND \"incoming_events\".\"last4\" IS NULL AND \"incoming_events\".\"reference_hash\" IS NULL)\n    OR (\"incoming_events\".\"direction\" IS NOT NULL AND \"incoming_events\".\"amount\" IS NOT NULL AND \"incoming_events\".\"last4\" IS NOT NULL\n      AND \"incoming_events\".\"direction\" IN ('credit','debit') AND typeof(\"incoming_events\".\"amount\")='integer' AND \"incoming_events\".\"amount\" BETWEEN 1 AND 1000000000000\n      AND length(\"incoming_events\".\"last4\")=4 AND \"incoming_events\".\"last4\" NOT GLOB '*[^0-9]*'\n      AND (\"incoming_events\".\"reference_hash\" IS NULL OR (length(\"incoming_events\".\"reference_hash\")=64 AND \"incoming_events\".\"reference_hash\" NOT GLOB '*[^0-9a-f]*')))"
+        },
+        "event_status_projection": {
+          "name": "event_status_projection",
+          "value": "\"incoming_events\".\"status\"='queued' OR (\"incoming_events\".\"status\"='candidate')=(\"incoming_events\".\"amount\" IS NOT NULL)"
+        }
+      }
+    },
+    "journal_entries": {
+      "name": "journal_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reverses_id": {
+          "name": "reverses_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "memo": {
+          "name": "memo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        }
+      },
+      "indexes": {
+        "journal_one_reversal": {
+          "name": "journal_one_reversal",
+          "columns": [
+            "user_id",
+            "reverses_id"
+          ],
+          "isUnique": true,
+          "where": "\"journal_entries\".\"reverses_id\" IS NOT NULL"
+        },
+        "journal_feed": {
+          "name": "journal_feed",
+          "columns": [
+            "user_id",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "journal_tenant_id": {
+          "name": "journal_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "journal_entries_user_id_users_id_fk": {
+          "name": "journal_entries_user_id_users_id_fk",
+          "tableFrom": "journal_entries",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "journal_entries_user_id_reverses_id_journal_entries_user_id_id_fk": {
+          "name": "journal_entries_user_id_reverses_id_journal_entries_user_id_id_fk",
+          "tableFrom": "journal_entries",
+          "tableTo": "journal_entries",
+          "columnsFrom": [
+            "user_id",
+            "reverses_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "journal_id": {
+          "name": "journal_id",
+          "value": "typeof(\"journal_entries\".\"id\") = 'text'\n    AND length(\"journal_entries\".\"id\") = 36 AND length(replace(\"journal_entries\".\"id\", '-', '')) = 32\n    AND replace(\"journal_entries\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"journal_entries\".\"id\", 9, 1) = '-' AND substr(\"journal_entries\".\"id\", 14, 2) = '-4'\n    AND substr(\"journal_entries\".\"id\", 19, 1) = '-' AND substr(\"journal_entries\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"journal_entries\".\"id\", 24, 1) = '-'"
+        },
+        "journal_time": {
+          "name": "journal_time",
+          "value": " (typeof(\"journal_entries\".\"created_at\") = 'integer' AND \"journal_entries\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "journal_request_hash": {
+          "name": "journal_request_hash",
+          "value": "typeof(\"journal_entries\".\"request_hash\") = 'text' AND length(\"journal_entries\".\"request_hash\") = 64 AND \"journal_entries\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "journal_status": {
+          "name": "journal_status",
+          "value": "\"journal_entries\".\"status\" IN ('draft','posted')"
+        },
+        "journal_purpose": {
+          "name": "journal_purpose",
+          "value": "\"journal_entries\".\"purpose\" IN ('manual','bank','classify','split','repayment','reversal','repayment_reversal')"
+        },
+        "journal_reversal_pair": {
+          "name": "journal_reversal_pair",
+          "value": "(\"journal_entries\".\"reverses_id\" IS NOT NULL) = (\"journal_entries\".\"purpose\" IN ('reversal','repayment_reversal'))"
+        },
+        "journal_memo": {
+          "name": "journal_memo",
+          "value": "length(\"journal_entries\".\"memo\") <= 120"
+        }
+      }
+    },
+    "journal_lines": {
+      "name": "journal_lines",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "journal_entry_id": {
+          "name": "journal_entry_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "line_no": {
+          "name": "line_no",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "side": {
+          "name": "side",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "journal_lines_account": {
+          "name": "journal_lines_account",
+          "columns": [
+            "user_id",
+            "account_id",
+            "journal_entry_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "journal_lines_user_id_users_id_fk": {
+          "name": "journal_lines_user_id_users_id_fk",
+          "tableFrom": "journal_lines",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "journal_lines_user_id_journal_entry_id_journal_entries_user_id_id_fk": {
+          "name": "journal_lines_user_id_journal_entry_id_journal_entries_user_id_id_fk",
+          "tableFrom": "journal_lines",
+          "tableTo": "journal_entries",
+          "columnsFrom": [
+            "user_id",
+            "journal_entry_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "journal_lines_user_id_account_id_accounts_user_id_id_fk": {
+          "name": "journal_lines_user_id_account_id_accounts_user_id_id_fk",
+          "tableFrom": "journal_lines",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "journal_lines_user_id_journal_entry_id_line_no_pk": {
+          "columns": [
+            "user_id",
+            "journal_entry_id",
+            "line_no"
+          ],
+          "name": "journal_lines_user_id_journal_entry_id_line_no_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "journal_line_no": {
+          "name": "journal_line_no",
+          "value": "typeof(\"journal_lines\".\"line_no\") = 'integer' AND \"journal_lines\".\"line_no\" BETWEEN 0 AND 63"
+        },
+        "journal_amount": {
+          "name": "journal_amount",
+          "value": "typeof(\"journal_lines\".\"amount\") = 'integer' AND \"journal_lines\".\"amount\" BETWEEN 1 AND 1000000000000"
+        },
+        "journal_side": {
+          "name": "journal_side",
+          "value": "\"journal_lines\".\"side\" IN ('debit','credit')"
+        }
+      }
+    },
+    "oauth_states": {
+      "name": "oauth_states",
+      "columns": {
+        "state_hash": {
+          "name": "state_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nonce_hash": {
+          "name": "nonce_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "oauth_expiry_idx": {
+          "name": "oauth_expiry_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "oauth_state_hash": {
+          "name": "oauth_state_hash",
+          "value": "typeof(\"oauth_states\".\"state_hash\") = 'text' AND length(\"oauth_states\".\"state_hash\") = 64 AND \"oauth_states\".\"state_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "oauth_nonce_hash": {
+          "name": "oauth_nonce_hash",
+          "value": "typeof(\"oauth_states\".\"nonce_hash\") = 'text' AND length(\"oauth_states\".\"nonce_hash\") = 64 AND \"oauth_states\".\"nonce_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "oauth_expires": {
+          "name": "oauth_expires",
+          "value": " (typeof(\"oauth_states\".\"expires_at\") = 'integer' AND \"oauth_states\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "pay_rate_limits": {
+      "name": "pay_rate_limits",
+      "columns": {
+        "bucket_key": {
+          "name": "bucket_key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "rate_expiry": {
+          "name": "rate_expiry",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "rate_key": {
+          "name": "rate_key",
+          "value": "typeof(\"pay_rate_limits\".\"bucket_key\") = 'text' AND length(\"pay_rate_limits\".\"bucket_key\") = 64 AND \"pay_rate_limits\".\"bucket_key\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "rate_expiry": {
+          "name": "rate_expiry",
+          "value": " (typeof(\"pay_rate_limits\".\"expires_at\") = 'integer' AND \"pay_rate_limits\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "rate_count": {
+          "name": "rate_count",
+          "value": "typeof(\"pay_rate_limits\".\"count\") = 'integer' AND \"pay_rate_limits\".\"count\" BETWEEN 1 AND 10000"
+        }
+      }
+    },
+    "payment_claims": {
+      "name": "payment_claims",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_id": {
+          "name": "token_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference_hash": {
+          "name": "reference_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "claim_token": {
+          "name": "claim_token",
+          "columns": [
+            "user_id",
+            "request_id",
+            "token_id"
+          ],
+          "isUnique": false
+        },
+        "claim_dedup": {
+          "name": "claim_dedup",
+          "columns": [
+            "user_id",
+            "request_id",
+            "reference_hash"
+          ],
+          "isUnique": true
+        },
+        "claim_tenant_parent": {
+          "name": "claim_tenant_parent",
+          "columns": [
+            "user_id",
+            "request_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "payment_claims_user_id_users_id_fk": {
+          "name": "payment_claims_user_id_users_id_fk",
+          "tableFrom": "payment_claims",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_claims_user_id_request_id_token_id_payment_tokens_user_id_request_id_id_fk": {
+          "name": "payment_claims_user_id_request_id_token_id_payment_tokens_user_id_request_id_id_fk",
+          "tableFrom": "payment_claims",
+          "tableTo": "payment_tokens",
+          "columnsFrom": [
+            "user_id",
+            "request_id",
+            "token_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "request_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "claim_id": {
+          "name": "claim_id",
+          "value": "typeof(\"payment_claims\".\"id\") = 'text'\n    AND length(\"payment_claims\".\"id\") = 36 AND length(replace(\"payment_claims\".\"id\", '-', '')) = 32\n    AND replace(\"payment_claims\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"payment_claims\".\"id\", 9, 1) = '-' AND substr(\"payment_claims\".\"id\", 14, 2) = '-4'\n    AND substr(\"payment_claims\".\"id\", 19, 1) = '-' AND substr(\"payment_claims\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"payment_claims\".\"id\", 24, 1) = '-'"
+        },
+        "claim_hash": {
+          "name": "claim_hash",
+          "value": "typeof(\"payment_claims\".\"reference_hash\") = 'text' AND length(\"payment_claims\".\"reference_hash\") = 64 AND \"payment_claims\".\"reference_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "claim_time": {
+          "name": "claim_time",
+          "value": " (typeof(\"payment_claims\".\"created_at\") = 'integer' AND \"payment_claims\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "payment_match_reversals": {
+      "name": "payment_match_reversals",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "match_id": {
+          "name": "match_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "unmatch_once": {
+          "name": "unmatch_once",
+          "columns": [
+            "user_id",
+            "match_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "payment_match_reversals_user_id_users_id_fk": {
+          "name": "payment_match_reversals_user_id_users_id_fk",
+          "tableFrom": "payment_match_reversals",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_match_reversals_user_id_match_id_payment_matches_user_id_id_fk": {
+          "name": "payment_match_reversals_user_id_match_id_payment_matches_user_id_id_fk",
+          "tableFrom": "payment_match_reversals",
+          "tableTo": "payment_matches",
+          "columnsFrom": [
+            "user_id",
+            "match_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "unmatch_id": {
+          "name": "unmatch_id",
+          "value": "typeof(\"payment_match_reversals\".\"id\") = 'text'\n    AND length(\"payment_match_reversals\".\"id\") = 36 AND length(replace(\"payment_match_reversals\".\"id\", '-', '')) = 32\n    AND replace(\"payment_match_reversals\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"payment_match_reversals\".\"id\", 9, 1) = '-' AND substr(\"payment_match_reversals\".\"id\", 14, 2) = '-4'\n    AND substr(\"payment_match_reversals\".\"id\", 19, 1) = '-' AND substr(\"payment_match_reversals\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"payment_match_reversals\".\"id\", 24, 1) = '-'"
+        },
+        "unmatch_hash": {
+          "name": "unmatch_hash",
+          "value": "typeof(\"payment_match_reversals\".\"request_hash\") = 'text' AND length(\"payment_match_reversals\".\"request_hash\") = 64 AND \"payment_match_reversals\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "unmatch_time": {
+          "name": "unmatch_time",
+          "value": " (typeof(\"payment_match_reversals\".\"created_at\") = 'integer' AND \"payment_match_reversals\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    },
+    "payment_matches": {
+      "name": "payment_matches",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bank_id": {
+          "name": "bank_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "claim_id": {
+          "name": "claim_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "match_by_bank": {
+          "name": "match_by_bank",
+          "columns": [
+            "user_id",
+            "bank_id"
+          ],
+          "isUnique": false
+        },
+        "match_by_request": {
+          "name": "match_by_request",
+          "columns": [
+            "user_id",
+            "request_id",
+            "claim_id"
+          ],
+          "isUnique": false
+        },
+        "match_tenant_id": {
+          "name": "match_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "payment_matches_user_id_users_id_fk": {
+          "name": "payment_matches_user_id_users_id_fk",
+          "tableFrom": "payment_matches",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_matches_user_id_request_id_payment_requests_user_id_id_fk": {
+          "name": "payment_matches_user_id_request_id_payment_requests_user_id_id_fk",
+          "tableFrom": "payment_matches",
+          "tableTo": "payment_requests",
+          "columnsFrom": [
+            "user_id",
+            "request_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_matches_user_id_bank_id_bank_transactions_user_id_id_fk": {
+          "name": "payment_matches_user_id_bank_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "payment_matches",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "bank_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_matches_user_id_request_id_claim_id_payment_claims_user_id_request_id_id_fk": {
+          "name": "payment_matches_user_id_request_id_claim_id_payment_claims_user_id_request_id_id_fk",
+          "tableFrom": "payment_matches",
+          "tableTo": "payment_claims",
+          "columnsFrom": [
+            "user_id",
+            "request_id",
+            "claim_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "request_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "match_id": {
+          "name": "match_id",
+          "value": "typeof(\"payment_matches\".\"id\") = 'text'\n    AND length(\"payment_matches\".\"id\") = 36 AND length(replace(\"payment_matches\".\"id\", '-', '')) = 32\n    AND replace(\"payment_matches\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"payment_matches\".\"id\", 9, 1) = '-' AND substr(\"payment_matches\".\"id\", 14, 2) = '-4'\n    AND substr(\"payment_matches\".\"id\", 19, 1) = '-' AND substr(\"payment_matches\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"payment_matches\".\"id\", 24, 1) = '-'"
+        },
+        "match_hash": {
+          "name": "match_hash",
+          "value": "typeof(\"payment_matches\".\"request_hash\") = 'text' AND length(\"payment_matches\".\"request_hash\") = 64 AND \"payment_matches\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "match_time": {
+          "name": "match_time",
+          "value": " (typeof(\"payment_matches\".\"created_at\") = 'integer' AND \"payment_matches\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "match_amount": {
+          "name": "match_amount",
+          "value": "typeof(\"payment_matches\".\"amount\") = 'integer' AND \"payment_matches\".\"amount\" BETWEEN 1 AND 1000000000000"
+        }
+      }
+    },
+    "payment_requests": {
+      "name": "payment_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "participant_id": {
+          "name": "participant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "credit_account_id": {
+          "name": "credit_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requested_amount": {
+          "name": "requested_amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "remaining": {
+          "name": "remaining",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lifecycle": {
+          "name": "lifecycle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "payee_name": {
+          "name": "payee_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference_code": {
+          "name": "reference_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "payment_requests_reference_code_unique": {
+          "name": "payment_requests_reference_code_unique",
+          "columns": [
+            "reference_code"
+          ],
+          "isUnique": true
+        },
+        "request_participant_once": {
+          "name": "request_participant_once",
+          "columns": [
+            "user_id",
+            "participant_id"
+          ],
+          "isUnique": true,
+          "where": "\"payment_requests\".\"participant_id\" IS NOT NULL"
+        },
+        "request_account": {
+          "name": "request_account",
+          "columns": [
+            "user_id",
+            "credit_account_id"
+          ],
+          "isUnique": false
+        },
+        "request_tenant_id": {
+          "name": "request_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "payment_requests_user_id_users_id_fk": {
+          "name": "payment_requests_user_id_users_id_fk",
+          "tableFrom": "payment_requests",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_requests_user_id_participant_id_expense_participants_user_id_id_fk": {
+          "name": "payment_requests_user_id_participant_id_expense_participants_user_id_id_fk",
+          "tableFrom": "payment_requests",
+          "tableTo": "expense_participants",
+          "columnsFrom": [
+            "user_id",
+            "participant_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_requests_user_id_credit_account_id_accounts_user_id_id_fk": {
+          "name": "payment_requests_user_id_credit_account_id_accounts_user_id_id_fk",
+          "tableFrom": "payment_requests",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "credit_account_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "request_id": {
+          "name": "request_id",
+          "value": "typeof(\"payment_requests\".\"id\") = 'text'\n    AND length(\"payment_requests\".\"id\") = 36 AND length(replace(\"payment_requests\".\"id\", '-', '')) = 32\n    AND replace(\"payment_requests\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"payment_requests\".\"id\", 9, 1) = '-' AND substr(\"payment_requests\".\"id\", 14, 2) = '-4'\n    AND substr(\"payment_requests\".\"id\", 19, 1) = '-' AND substr(\"payment_requests\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"payment_requests\".\"id\", 24, 1) = '-'"
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "value": "typeof(\"payment_requests\".\"request_hash\") = 'text' AND length(\"payment_requests\".\"request_hash\") = 64 AND \"payment_requests\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "request_time": {
+          "name": "request_time",
+          "value": " (typeof(\"payment_requests\".\"created_at\") = 'integer' AND \"payment_requests\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "request_amount": {
+          "name": "request_amount",
+          "value": "typeof(\"payment_requests\".\"requested_amount\") = 'integer' AND \"payment_requests\".\"requested_amount\" BETWEEN 1 AND 1000000000000"
+        },
+        "request_remaining": {
+          "name": "request_remaining",
+          "value": "typeof(\"payment_requests\".\"remaining\") = 'integer' AND \"payment_requests\".\"remaining\" BETWEEN 0 AND 1000000000000"
+        },
+        "request_state": {
+          "name": "request_state",
+          "value": "\"payment_requests\".\"lifecycle\" IN ('open','cancelled') AND \"payment_requests\".\"remaining\"<=\"payment_requests\".\"requested_amount\""
+        },
+        "request_public_text": {
+          "name": "request_public_text",
+          "value": "length(\"payment_requests\".\"payee_name\") BETWEEN 1 AND 60 AND length(\"payment_requests\".\"description\") BETWEEN 1 AND 120"
+        },
+        "request_reference": {
+          "name": "request_reference",
+          "value": "length(\"payment_requests\".\"reference_code\")=16 AND \"payment_requests\".\"reference_code\" NOT GLOB '*[^0-9a-f]*'"
+        }
+      }
+    },
+    "payment_tokens": {
+      "name": "payment_tokens",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "payment_tokens_token_hash_unique": {
+          "name": "payment_tokens_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "token_tenant_parent": {
+          "name": "token_tenant_parent",
+          "columns": [
+            "user_id",
+            "request_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "payment_tokens_user_id_users_id_fk": {
+          "name": "payment_tokens_user_id_users_id_fk",
+          "tableFrom": "payment_tokens",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "payment_tokens_user_id_request_id_payment_requests_user_id_id_fk": {
+          "name": "payment_tokens_user_id_request_id_payment_requests_user_id_id_fk",
+          "tableFrom": "payment_tokens",
+          "tableTo": "payment_requests",
+          "columnsFrom": [
+            "user_id",
+            "request_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "token_id": {
+          "name": "token_id",
+          "value": "typeof(\"payment_tokens\".\"id\") = 'text'\n    AND length(\"payment_tokens\".\"id\") = 36 AND length(replace(\"payment_tokens\".\"id\", '-', '')) = 32\n    AND replace(\"payment_tokens\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"payment_tokens\".\"id\", 9, 1) = '-' AND substr(\"payment_tokens\".\"id\", 14, 2) = '-4'\n    AND substr(\"payment_tokens\".\"id\", 19, 1) = '-' AND substr(\"payment_tokens\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"payment_tokens\".\"id\", 24, 1) = '-'"
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "value": "typeof(\"payment_tokens\".\"token_hash\") = 'text' AND length(\"payment_tokens\".\"token_hash\") = 64 AND \"payment_tokens\".\"token_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "token_time": {
+          "name": "token_time",
+          "value": " (typeof(\"payment_tokens\".\"created_at\") = 'integer' AND \"payment_tokens\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "token_expires": {
+          "name": "token_expires",
+          "value": "\"payment_tokens\".\"expires_at\" IS NULL OR (typeof(\"payment_tokens\".\"expires_at\") = 'integer' AND \"payment_tokens\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "token_revoked": {
+          "name": "token_revoked",
+          "value": "\"payment_tokens\".\"revoked_at\" IS NULL OR (typeof(\"payment_tokens\".\"revoked_at\") = 'integer' AND \"payment_tokens\".\"revoked_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "token_order": {
+          "name": "token_order",
+          "value": "(\"payment_tokens\".\"expires_at\" IS NULL OR \"payment_tokens\".\"expires_at\">\"payment_tokens\".\"created_at\") AND\n    (\"payment_tokens\".\"revoked_at\" IS NULL OR \"payment_tokens\".\"revoked_at\">=\"payment_tokens\".\"created_at\")"
+        }
+      }
+    },
+    "sessions": {
+      "name": "sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "sessions_token_hash_unique": {
+          "name": "sessions_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "sessions_owner": {
+          "name": "sessions_owner",
+          "columns": [
+            "user_id",
+            "revoked_at"
+          ],
+          "isUnique": false
+        },
+        "sessions_expiry_idx": {
+          "name": "sessions_expiry_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "sessions_user_id_users_id_fk": {
+          "name": "sessions_user_id_users_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "sessions_id": {
+          "name": "sessions_id",
+          "value": "typeof(\"sessions\".\"id\") = 'text'\n    AND length(\"sessions\".\"id\") = 36 AND length(replace(\"sessions\".\"id\", '-', '')) = 32\n    AND replace(\"sessions\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"sessions\".\"id\", 9, 1) = '-' AND substr(\"sessions\".\"id\", 14, 2) = '-4'\n    AND substr(\"sessions\".\"id\", 19, 1) = '-' AND substr(\"sessions\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"sessions\".\"id\", 24, 1) = '-'"
+        },
+        "session_hash": {
+          "name": "session_hash",
+          "value": "typeof(\"sessions\".\"token_hash\") = 'text' AND length(\"sessions\".\"token_hash\") = 64 AND \"sessions\".\"token_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "sessions_created": {
+          "name": "sessions_created",
+          "value": " (typeof(\"sessions\".\"created_at\") = 'integer' AND \"sessions\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_expiry": {
+          "name": "sessions_expiry",
+          "value": " (typeof(\"sessions\".\"expires_at\") = 'integer' AND \"sessions\".\"expires_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_revoked": {
+          "name": "sessions_revoked",
+          "value": "\"sessions\".\"revoked_at\" IS NULL OR (typeof(\"sessions\".\"revoked_at\") = 'integer' AND \"sessions\".\"revoked_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "sessions_order": {
+          "name": "sessions_order",
+          "value": "\"sessions\".\"expires_at\" > \"sessions\".\"created_at\" AND (\"sessions\".\"revoked_at\" IS NULL OR \"sessions\".\"revoked_at\" >= \"sessions\".\"created_at\")"
+        }
+      }
+    },
+    "split_expenses": {
+      "name": "split_expenses",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bank_id": {
+          "name": "bank_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "receivable_id": {
+          "name": "receivable_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "total": {
+          "name": "total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner_share": {
+          "name": "owner_share",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "split_receivable": {
+          "name": "split_receivable",
+          "columns": [
+            "user_id",
+            "receivable_id"
+          ],
+          "isUnique": false
+        },
+        "split_tenant_id": {
+          "name": "split_tenant_id",
+          "columns": [
+            "user_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "split_bank_once": {
+          "name": "split_bank_once",
+          "columns": [
+            "user_id",
+            "bank_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "split_expenses_user_id_users_id_fk": {
+          "name": "split_expenses_user_id_users_id_fk",
+          "tableFrom": "split_expenses",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "split_expenses_user_id_bank_id_bank_transactions_user_id_id_fk": {
+          "name": "split_expenses_user_id_bank_id_bank_transactions_user_id_id_fk",
+          "tableFrom": "split_expenses",
+          "tableTo": "bank_transactions",
+          "columnsFrom": [
+            "user_id",
+            "bank_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "split_expenses_user_id_receivable_id_accounts_user_id_id_fk": {
+          "name": "split_expenses_user_id_receivable_id_accounts_user_id_id_fk",
+          "tableFrom": "split_expenses",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "user_id",
+            "receivable_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "split_id": {
+          "name": "split_id",
+          "value": "typeof(\"split_expenses\".\"id\") = 'text'\n    AND length(\"split_expenses\".\"id\") = 36 AND length(replace(\"split_expenses\".\"id\", '-', '')) = 32\n    AND replace(\"split_expenses\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"split_expenses\".\"id\", 9, 1) = '-' AND substr(\"split_expenses\".\"id\", 14, 2) = '-4'\n    AND substr(\"split_expenses\".\"id\", 19, 1) = '-' AND substr(\"split_expenses\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"split_expenses\".\"id\", 24, 1) = '-'"
+        },
+        "split_hash": {
+          "name": "split_hash",
+          "value": "typeof(\"split_expenses\".\"request_hash\") = 'text' AND length(\"split_expenses\".\"request_hash\") = 64 AND \"split_expenses\".\"request_hash\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "split_time": {
+          "name": "split_time",
+          "value": " (typeof(\"split_expenses\".\"created_at\") = 'integer' AND \"split_expenses\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        },
+        "split_total": {
+          "name": "split_total",
+          "value": "typeof(\"split_expenses\".\"total\") = 'integer' AND \"split_expenses\".\"total\" BETWEEN 1 AND 1000000000000"
+        },
+        "split_share": {
+          "name": "split_share",
+          "value": "typeof(\"split_expenses\".\"owner_share\") = 'integer' AND \"split_expenses\".\"owner_share\" BETWEEN 0 AND 1000000000000"
+        },
+        "split_status": {
+          "name": "split_status",
+          "value": "\"split_expenses\".\"status\" IN ('draft','finalized') AND \"split_expenses\".\"owner_share\"<\"split_expenses\".\"total\""
+        }
+      }
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "google_subject": {
+          "name": "google_subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner_slot": {
+          "name": "owner_slot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "users_google_subject_unique": {
+          "name": "users_google_subject_unique",
+          "columns": [
+            "google_subject"
+          ],
+          "isUnique": true
+        },
+        "users_owner_slot_unique": {
+          "name": "users_owner_slot_unique",
+          "columns": [
+            "owner_slot"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "users_id": {
+          "name": "users_id",
+          "value": "typeof(\"users\".\"id\") = 'text'\n    AND length(\"users\".\"id\") = 36 AND length(replace(\"users\".\"id\", '-', '')) = 32\n    AND replace(\"users\".\"id\", '-', '') NOT GLOB '*[^0-9a-f]*'\n    AND substr(\"users\".\"id\", 9, 1) = '-' AND substr(\"users\".\"id\", 14, 2) = '-4'\n    AND substr(\"users\".\"id\", 19, 1) = '-' AND substr(\"users\".\"id\", 20, 1) GLOB '[89ab]'\n    AND substr(\"users\".\"id\", 24, 1) = '-'"
+        },
+        "users_slot": {
+          "name": "users_slot",
+          "value": "\"users\".\"owner_slot\" = 1"
+        },
+        "users_created": {
+          "name": "users_created",
+          "value": " (typeof(\"users\".\"created_at\") = 'integer' AND \"users\".\"created_at\" BETWEEN 0 AND 8640000000000000)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
