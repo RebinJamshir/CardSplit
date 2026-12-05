@@ -28,3 +28,21 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px} .actions{justify-c
 .metrics .metric:first-child{border-color:color-mix(in srgb,var(--accent) 42%,var(--border));background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
 .metrics .metric:first-child strong{color:var(--accent)}
 #recent .row:first-child,#snapshot .row:first-child{margin-top:.6rem}
+
+.payment-panel{margin-top:16px}
+.request-state{font-size:13px;border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.request-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.request-totals div{border:1px solid var(--border);border-radius:12px;padding:10px}
+.request-totals span,.request-totals strong{display:block}
+.request-totals strong{font-size:clamp(12px,3vw,20px);overflow-wrap:anywhere}
+.request-qr-layout{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0}
+.qr-surface{display:inline-grid;place-items:center;background:#fff;border-radius:12px;padding:13px;min-height:170px;min-width:170px}
+.qr-surface img,.qr-surface canvas{max-width:100%;height:auto}
+.request-actions{margin-top:8px;flex-wrap:wrap}
+.request-actions a{padding:8px 0}
+#receipt-form p{flex-basis:100%}
+#receipt-history{margin-top:16px}
+#payment-message:not(:empty){margin:12px 0}
+.public-payment{max-width:520px;margin:48px auto;padding:0 16px}
+.public-payment .panel{margin-top:20px}
+.public-payment .primary{display:inline-block;margin:12px 0}

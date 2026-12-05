@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CardSplit Payment Request</title><link rel="stylesheet" href="/assets/owner.css">
+<script src="/assets/config.js" defer></script><script src="/assets/qrcode.min.js" defer></script>
+<script src="/assets/upi.js" defer></script><script src="/assets/public-payment.js" defer></script></head>
+<body><main class="public-payment"><div class="brand"><span>CS</span> CardSplit</div>
+<section class="panel"><h1>Payment request</h1><p id="public-status" role="status">Loading payment request…</p>
+<div id="public-details" hidden><div class="request-totals">
+<div><span class="sub">Requested</span><strong id="public-amount"></strong></div>
+<div><span class="sub">Remaining</span><strong id="public-remaining"></strong></div>
+<div><span class="sub">Reference</span><strong id="public-reference"></strong></div>
+</div><h2 id="public-payee"></h2><p id="public-description"></p>
+<div id="public-actions" hidden><a id="pay-upi" class="primary">Open UPI app</a>
+<div><div class="qr-surface" id="public-qr" aria-label="Scan to pay with UPI"></div></div>
+<p>CardSplit updates the balance after the recipient confirms the bank credit.</p></div></div>
+</section></main></body></html>

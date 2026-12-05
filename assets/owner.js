@@ -281,6 +281,7 @@ async function refresh() {
     byId('workspace').hidden = false;
     byId('logout').hidden = false;
     byId('status').textContent = '';
+    window.dispatchEvent(new Event('cardsplit:ledger'));
   } catch (error) {
     byId('workspace').hidden = true;
     byId('logout').hidden = true;
