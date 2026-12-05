@@ -75,7 +75,15 @@ function node(tag, value, className) {
 }
 
 function amount(paise) {
-  return privateAmounts ? '••••' : money.format(paise / 100);
+  if (privateAmounts) return '••••';
+  const value = BigInt(paise);
+  const whole = value / 100n;
+  const remainder = value < 0n ? -value % 100n : value % 100n;
+  const fraction = remainder.toString().padStart(2, '0');
+  const signedWhole = value < 0n && whole === 0n ? -0 : whole;
+  return money.formatToParts(signedWhole)
+    .map(part => part.type === 'fraction' ? fraction : part.value)
+    .join('');
 }
 
 function title(value) {
@@ -140,7 +148,7 @@ function row(label, detail, end) {
 
 function render() {
   const accountName = id => data.accounts.find(account => account.id === id)?.name ?? 'Ledger account';
-  const sum = predicate => data.accounts.filter(predicate).reduce((total, item) => total + item.balance, 0);
+  const sum = predicate => data.accounts.filter(predicate).reduce((total, item) => total + BigInt(item.balance), 0n);
   const bank = sum(account => assets.has(account.kind));
   const credit = -sum(account => account.kind === 'card_liability');
   const owed = sum(account => account.kind === 'receivable');
