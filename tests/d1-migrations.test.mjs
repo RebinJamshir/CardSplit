@@ -73,6 +73,24 @@ test('project migrations enforce account ownership through the D1 binding', asyn
       assert.equal(await balance(offset), -1);
       assert.equal(await binding.prepare('SELECT id FROM journal_entries WHERE id = ?').bind(overflowId).first(), null);
     });
+    await context.test('1.4 preserves UTC epoch milliseconds and rejects invalid timestamps', async () => {
+      const instant = Date.parse('2026-12-05T00:15:00.123+05:30');
+      const insertJournal = (id, value) => binding.prepare(
+        "INSERT INTO journal_entries (id, user_id, created_at, request_hash, purpose) VALUES (?, ?, ?, ?, 'manual')",
+      ).bind(id, owner, value, 'b'.repeat(64)).run();
+      const journal = randomUUID();
+      await insertJournal(journal, instant);
+      const stored = await binding.prepare(
+        'SELECT created_at, typeof(created_at) AS storage_class FROM journal_entries WHERE id = ?',
+      ).bind(journal).first();
+      assert.deepEqual(stored, { created_at: instant, storage_class: 'integer' });
+      assert.equal(new Date(stored.created_at).toISOString(), '2026-12-04T18:45:00.123Z');
+      for (const value of [-1, instant + 0.5, 8_640_000_000_000_001, '2026-12-05T00:15:00']) {
+        const id = randomUUID();
+        await assert.rejects(insertJournal(id, value), /journal_time/i);
+        assert.equal(await binding.prepare('SELECT id FROM journal_entries WHERE id = ?').bind(id).first(), null);
+      }
+    });
   } finally {
     await runtime.dispose();
   }
