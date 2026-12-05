@@ -5,6 +5,7 @@ import { isDomainConstraint } from './db';
 import type { Env } from './env';
 import { HttpError, sameOrigin } from './http';
 import { ingestion, processEvents, review } from './ingestion';
+import { ownerCss, ownerHtml, ownerJs } from './owner-ui';
 import { finance } from './ledger';
 import { paymentOwner, publicPayments } from './payments';
 import { security } from './security-routes';
@@ -36,7 +37,14 @@ app.onError((error,c) => {
   return c.json({ error: 'internal_error' },500);
 });
 app.notFound((c) => c.json({ error: 'not_found' },404));
-app.get('/', (c) => c.json({ service: 'CardSplit' }));
+app.get('/', (c) => {
+  c.header('Vary', 'Accept');
+  if (!c.req.header('Accept')?.includes('text/html')) return c.json({ service: 'CardSplit' });
+  c.header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+  return c.html(ownerHtml);
+});
+app.get('/assets/owner.css', (c) => c.body(ownerCss, 200, { 'Content-Type': 'text/css; charset=utf-8' }));
+app.get('/assets/owner.js', (c) => c.body(ownerJs, 200, { 'Content-Type': 'text/javascript; charset=utf-8' }));
 app.get('/auth/google', startGoogle);
 app.get('/auth/google/callback', finishGoogle);
 app.route('/ingest',ingestion);
