@@ -11,10 +11,10 @@ Draft pull request [#1](https://github.com/RebinJamshir/CardSplit/pull/1) target
 | Gate 1.4 | Verified for journal creation timestamps in CI | D1 preserved integer UTC epoch milliseconds for an input instant with a UTC+05:30 offset. It rejected negative, fractional, out-of-range, and date-string values without storing a journal. [CI run](https://github.com/RebinJamshir/CardSplit/actions/runs/47493471050). |
 | Gates 1.5 and 1.6 | Verified for the account cases | Isolated D1 rejected invalid account kinds, empty and missing names, and duplicate owner suspense accounts. [CI run](https://github.com/RebinJamshir/CardSplit/actions/runs/47493635784). |
 | Full repository checks | Passed in CI | `npm ci`, type checking, `npm test`, Drizzle migration check and the Wrangler deployment dry run succeeded in [CI](https://github.com/RebinJamshir/CardSplit/actions/runs/47492985660). |
-| Hosted finance release | Pending | The isolated Cloudflare D1 database is ready to bind. The hosted Worker and Google OAuth preview sign-in still require environment setup and verification. |
+| Hosted staging | Worker and ledger verified | The [staging Worker](https://cardsplit-owner-staging.kingoftheseabebin.workers.dev) uses `cardsplit-owner-dashboard-dev`. Browser sign-in screen and hosted synthetic session checks passed. Live Google OAuth requires a staging OAuth client and a verified test-user subject. |
 | Neon and Firebase | Pending | No matching Neon project was found. The current ledger uses D1 and its database triggers, and owner access uses the current Worker OAuth session. Any provider transition requires an isolated migration and identity verification before live use. |
 
-The preview's account and journal forms are disabled. To run the owner UI with real API calls, use the README's local setup, sign in through the configured Google OAuth app, and visit the Worker origin in a browser. Use the roadmap below to continue the open release checks, then rehearse deployed sign-in and accounting on synthetic data before releasing. The engineering roadmap contains 80 items. Friend-level collection UI, budgets, reporting, and live Gmail/iPhone capture remain open.
+The preview's account and journal forms are disabled. To run the owner UI with real API calls, use the README's local setup, sign in through the configured Google OAuth app, and visit the Worker origin in a browser. Use the roadmap below to continue the open release checks. The hosted ledger smoke test is complete; verify the live Google flow with staging credentials before release. The engineering roadmap contains 80 items. Friend-level collection UI, budgets, reporting, and live Gmail/iPhone capture remain open.
 
 ## 80-point verification inventory
 
@@ -104,3 +104,11 @@ Evidence comes from the [integration and migration CI](https://github.com/RebinJ
 | 10.3 Adversarial and concurrency testing | Verified locally or in CI, scoped as described | CI exercises synthetic concurrent allocations, retries and rollback |
 | 10.4 Migration and disaster recovery testing | Partial | Populated local migration and drift detection tested; hosted disaster recovery open |
 | 10.5 Observability and secret management | Open | Hosted log redaction, alerting, retention and secret rotation rehearsal pending |
+
+## Hosted staging smoke test
+
+- The deployed Worker was built from commit `285d8b67c34ef44dc2ed1b97175599bc67de9fef` in [CI](https://github.com/RebinJamshir/CardSplit/actions/runs/47493882186) and uses only the isolated staging D1 binding. Production was outside this deployment.
+- The browser rendered the signed-out CardSplit screen. The authenticated accounts route returned 401 before session creation and 200 with a short-lived synthetic session.
+- Hosted API calls created two synthetic accounts, posted a balanced 12,345-paise journal, and replayed the same operation. Readback showed the debit and credit exactly once. The Worker rejected an unbalanced entry (400), returned the posted journal (200), and returned 401 after logout (204).
+- The temporary checker route was disabled and the synthetic session was revoked. The app remains available on its staging URL.
+- The live Google entry point returned 503 because staging lacks `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Configure a staging Google web client with redirect URI `https://cardsplit-owner-staging.kingoftheseabebin.workers.dev/auth/google/callback` and a verified test-user subject. The existing synthetic owner identity must be replaced with the verified test identity, or a fresh isolated D1 environment used, before the real callback can create a session.
