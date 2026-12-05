@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light"><title>CardSplit</title><link rel="stylesheet" href="/assets/owner.css"><script src="/assets/config.js" defer></script><script src="/assets/owner.js" defer></script></head>
+<body>
+<div class="shell">
+<aside><a class="brand" href="#home"><span>CS</span> CardSplit</a>
+<nav aria-label="Main navigation">
+<a href="#home">Overview</a><a href="#activity">Activity</a><a href="#accounts">Accounts</a><a href="#people">People</a><a href="#review">Review</a>
+</nav><div class="aside-footer">Private INR workspace</div></aside>
+<main>
+<header><div><p class="eyebrow" id="workspace-mode">PERSONAL FINANCE</p><h1 id="title">Overview</h1></div><div class="actions"><button id="privacy" aria-pressed="false">Hide amounts</button><button id="theme">Light mode</button><button id="logout" hidden>Sign out</button></div></header>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="signed-out" class="panel intro" hidden><h2>Sign in to CardSplit</h2><p>Sign in to see your private INR ledger.</p><form id="login-form"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form><button id="demo" class="demo-button">Try sample workspace</button></section>
+<div id="workspace" hidden>
+<div id="home" class="view">
+<div id="metrics" class="metrics"></div>
+<div class="columns"><section class="panel"><div class="panel-heading"><h2>Recent bank activity</h2><a href="#activity">View all</a></div><div id="recent"></div></section>
+<section class="panel"><div class="panel-heading"><h2>Accounts</h2><a href="#accounts">View all</a></div><div id="snapshot"></div></section></div>
+</div>
+<section id="activity" class="view panel" hidden><div class="panel-heading"><h2>Bank activity</h2><label>Direction <select id="direction"><option value="">All</option><option value="credit">Credits</option><option value="debit">Debits</option></select></label></div><div id="transactions"></div><h2 class="section-heading">Journals</h2><div id="journals"></div><div id="journal-detail"></div></section>
+<section id="accounts" class="view panel" hidden><h2>Ledger accounts</h2><div id="account-list"></div><form id="account-form"><h3>Create an account</h3><label>Name<input name="name" required maxlength="60" placeholder="e.g. SBI savings"></label><label>Type<select name="kind"><option value="bank">Bank</option><option value="cash">Cash</option><option value="card_liability">Credit card liability</option><option value="expense">Expense</option><option value="income">Income</option><option value="equity">Opening balance / equity</option><option value="receivable">Receivable</option></select></label><button class="primary">Create account</button></form>
+<form id="journal-form"><h3>Record a balanced entry</h3><label>Debit account<select name="debit" required></select></label><label>Credit account<select name="credit" required></select></label><label>Amount (₹)<input name="amount" required inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" placeholder="0.00"></label><label>Memo<input name="memo" maxlength="120"></label><button class="primary">Post entry</button></form></section>
+<section id="people" class="view panel" hidden><h2>Receivables</h2><p>Balances in your receivable accounts reflect amounts posted to the ledger.</p><div id="receivables"></div></section>
+<section id="review" class="view panel" hidden><h2>Imported alerts</h2><p>Automatic bank imports are awaiting setup. Manual entries appear under Activity.</p><div id="events"></div></section>
+</div>
+</main>
+</div>
+</body></html>

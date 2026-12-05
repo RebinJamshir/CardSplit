@@ -1,0 +1,30 @@
+
+:root{--bg:#09090b;--panel:#121214;--border:#27272a;--text:#f4f4f5;--muted:#a1a1aa;--accent:#6ee7b7;--ink:#06271f;--chip:#18181b;color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f7f8;--panel:#fff;--border:#dce0e4;--text:#17181c;--muted:#52575e;--accent:#087653;--ink:#fff;--chip:#edf0f2;color-scheme:light}
+*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline} :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--border);padding:26px 18px;display:flex;flex-direction:column;gap:36px} .brand{color:var(--text);font-weight:750;font-size:21px;display:flex;align-items:center;gap:11px}
+.brand span{font-size:12px;letter-spacing:.03em;background:var(--accent);color:var(--ink);border-radius:9px;padding:8px}
+nav{display:grid;gap:5px} nav a{color:var(--muted);padding:11px 13px;border-radius:8px;font-weight:600}
+nav a[aria-current]{background:var(--chip);color:var(--text)} .aside-footer{margin-top:auto;color:var(--muted);font-size:12px}
+main{width:100%;max-width:1450px;margin-inline:auto;padding:40px clamp(20px,4vw,62px)}
+header,.panel-heading,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:24px;flex-wrap:wrap} h1,h2,h3,p{margin:0} h1{font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-.045em}
+h2{font-size:18px;letter-spacing:-.015em} h3{font-size:16px} p,.sub{color:var(--muted)} .eyebrow{font-size:11px;letter-spacing:.15em;font-weight:750;margin-bottom:8px}
+button,input,select{font:inherit;color:inherit;background:var(--chip);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:44px}
+button{cursor:pointer} button:disabled{opacity:.55;cursor:wait} .primary{display:inline-block;background:var(--accent);color:var(--ink);border:1px solid transparent;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:750}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px} .panel,.metric{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px}
+.metric strong{display:block;margin-top:8px;font-size:clamp(20px,2.5vw,34px);letter-spacing:-.04em;overflow-wrap:anywhere} .columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.row{border-bottom:1px solid var(--border);padding:13px 0;overflow-wrap:anywhere} .row:last-child{border-bottom:0}
+.sub{font-size:13px} .empty{padding:22px 0 8px} .intro{max-width:550px} .intro p{margin:8px 0 18px}
+#status:not(:empty){padding:0 0 14px;color:var(--muted)} .section-heading{margin-top:28px}
+form{margin-top:23px;padding-top:19px;border-top:1px solid var(--border);display:flex;align-items:end;flex-wrap:wrap;gap:12px} form h3{width:100%}
+label{display:grid;gap:5px;color:var(--muted);font-size:13px} .actions{justify-content:start;flex-wrap:wrap}
+@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.shell{display:block} aside{padding:12px 18px;border-right:0;border-bottom:1px solid var(--border)} .aside-footer{display:none} nav{position:fixed;bottom:0;left:0;right:0;z-index:1;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--border);padding:5px 3px calc(5px + env(safe-area-inset-bottom));gap:2px;text-align:center} nav a{font-size:12px;padding:13px 1px} main{padding-bottom:90px} .columns{grid-template-columns:1fr} .metric,.panel{padding:14px}}
+
+.intro form{margin-bottom:1rem} .demo-button{margin-top:.35rem}
+.metrics .metric:first-child{border-color:color-mix(in srgb,var(--accent) 42%,var(--border));background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.metrics .metric:first-child strong{color:var(--accent)}
+#recent .row:first-child,#snapshot .row:first-child{margin-top:.6rem}
