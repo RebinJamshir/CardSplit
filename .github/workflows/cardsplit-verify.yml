@@ -19,3 +19,7 @@ jobs:
       - run: npm test
       - run: npx --no-install drizzle-kit check
       - run: npm run build:check
+      - name: Package staging Worker
+        run: |
+          npx wrangler deploy --dry-run --minify --outdir /tmp/cardsplit-staging
+          gzip -nc /tmp/cardsplit-staging/index.js | base64 -w 4096 | sed 's/^/CARDSPLIT_BUNDLE /'
