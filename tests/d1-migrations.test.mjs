@@ -91,6 +91,32 @@ test('project migrations enforce account ownership through the D1 binding', asyn
         assert.equal(await binding.prepare('SELECT id FROM journal_entries WHERE id = ?').bind(id).first(), null);
       }
     });
+    await context.test('1.5 enforces account enums, required fields and nonempty labels', async () => {
+      const write = (id, name, kind) => binding.prepare(
+        'INSERT INTO accounts (id, user_id, name, kind, created_at) VALUES (?, ?, ?, ?, ?)',
+      ).bind(id, owner, name, kind, now).run();
+      for (const [name, kind, error] of [
+        ['Example', 'unsupported_kind', /account_kind/i],
+        ['', 'bank', /account_name/i],
+        [null, 'bank', /NOT NULL constraint failed: accounts.name/i],
+      ]) {
+        const id = randomUUID();
+        await assert.rejects(write(id, name, kind), error);
+        assert.equal(await binding.prepare('SELECT id FROM accounts WHERE id = ?').bind(id).first(), null);
+      }
+    });
+    await context.test('1.6 rejects a second suspense account for the same owner', async () => {
+      const create = id => binding.prepare(
+        "INSERT INTO accounts (id, user_id, name, kind, created_at) VALUES (?, ?, 'Suspense', 'suspense', ?)",
+      ).bind(id, owner, now).run();
+      const id = randomUUID();
+      await create(id);
+      await assert.rejects(create(randomUUID()), /UNIQUE constraint failed: accounts.user_id/i);
+      const { results } = await binding.prepare(
+        "SELECT id FROM accounts WHERE user_id = ? AND kind = 'suspense'",
+      ).bind(owner).all();
+      assert.deepEqual(results, [{ id }]);
+    });
   } finally {
     await runtime.dispose();
   }
