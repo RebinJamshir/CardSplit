@@ -46,6 +46,33 @@ test('project migrations enforce account ownership through the D1 binding', asyn
       }
       assert.deepEqual(await storedAccounts(), [{ id: account, user_id: owner }]);
     });
+    await context.test('1.3 stores integer paise and rolls back an overflowing post', async () => {
+      const offset = randomUUID();
+      await insert(offset, owner);
+      const balance = id => binding.prepare('SELECT balance FROM accounts WHERE id = ?').bind(id).first('balance');
+      await binding.prepare('UPDATE accounts SET balance = ? WHERE id = ?')
+        .bind(Number.MAX_SAFE_INTEGER - 1, account).run();
+      const makeJournal = (id, amount) => [
+        binding.prepare("INSERT INTO journal_entries (id, user_id, created_at, request_hash, purpose) VALUES (?, ?, ?, ?, 'manual')")
+          .bind(id, owner, now, 'a'.repeat(64)),
+        binding.prepare("INSERT INTO journal_lines VALUES (?, ?, 0, ?, 'debit', ?)")
+          .bind(owner, id, account, amount),
+        binding.prepare("INSERT INTO journal_lines VALUES (?, ?, 1, ?, 'credit', ?)")
+          .bind(owner, id, offset, amount),
+        binding.prepare("UPDATE journal_entries SET status = 'posted' WHERE id = ?").bind(id),
+      ];
+      for (const invalid of [0, 1.5, 1_000_000_000_001]) {
+        await assert.rejects(binding.batch(makeJournal(randomUUID(), invalid)), /journal_amount/i);
+      }
+      await binding.batch(makeJournal(randomUUID(), 1));
+      assert.equal(await balance(account), Number.MAX_SAFE_INTEGER);
+      assert.equal(await balance(offset), -1);
+      const overflowId = randomUUID();
+      await assert.rejects(binding.batch(makeJournal(overflowId, 1)), /account_balance/i);
+      assert.equal(await balance(account), Number.MAX_SAFE_INTEGER);
+      assert.equal(await balance(offset), -1);
+      assert.equal(await binding.prepare('SELECT id FROM journal_entries WHERE id = ?').bind(overflowId).first(), null);
+    });
   } finally {
     await runtime.dispose();
   }
