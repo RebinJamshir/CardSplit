@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Miniflare } from 'miniflare';
 
-test('project migrations enforce account ownership through the D1 binding', async () => {
+test('project migrations enforce account ownership through the D1 binding', async context => {
   const runtime = new Miniflare({
     modules: true,
     script: 'export default {}',
@@ -30,9 +30,22 @@ test('project migrations enforce account ownership through the D1 binding', asyn
       "INSERT INTO accounts (id, user_id, name, kind, created_at) VALUES (?, ?, 'Test account', 'bank', ?)",
     ).bind(id, user, now).run();
     await insert(account, owner);
-    await assert.rejects(insert(randomUUID(), randomUUID()), /FOREIGN KEY constraint failed/i);
-    const { results } = await binding.prepare('SELECT id, user_id FROM accounts').all();
-    assert.deepEqual(results, [{ id: account, user_id: owner }]);
+    const storedAccounts = async () => (await binding.prepare('SELECT id, user_id FROM accounts').all()).results;
+    await context.test('1.1 rejects an orphan and preserves the valid account', async () => {
+      await assert.rejects(insert(randomUUID(), randomUUID()), /FOREIGN KEY constraint failed/i);
+      assert.deepEqual(await storedAccounts(), [{ id: account, user_id: owner }]);
+    });
+    await context.test('1.2 rejects invalid UUIDs and preserves the valid account', async () => {
+      const invalidIds = [
+        'invalid-id',
+        account.slice(0, 14) + '1' + account.slice(15),
+        account.slice(0, 19) + '7' + account.slice(20),
+      ];
+      for (const id of invalidIds) {
+        await assert.rejects(insert(id, owner), /CHECK constraint failed: account_id/i);
+      }
+      assert.deepEqual(await storedAccounts(), [{ id: account, user_id: owner }]);
+    });
   } finally {
     await runtime.dispose();
   }
