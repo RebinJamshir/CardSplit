@@ -1,0 +1,13 @@
+{
+  "verified": 0,
+  "total": 80,
+  "current": "1.1",
+  "status": "blocked",
+  "roadmapSource": "December 5 engineering specification (46068 bytes), recover original numbered checklist before advancing",
+  "pending": [
+    "exact migration replay",
+    "observed overlapping transactions",
+    "persist complete numbered roadmap"
+  ],
+  "productionChangesAllowed": false
+}
